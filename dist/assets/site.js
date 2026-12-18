@@ -116,6 +116,30 @@
     set(r.value);
   });
 
+  /* ---------- five roles: no clicks, the card nearest the middle of the screen lights up and the list follows ---------- */
+  $$("[data-roles]").forEach(root => {
+    const cards = $$(".rf-c", root), rail = $(".rf-r", root), steps = rail ? $$("li", rail) : [];
+    let on = -1, ticking = false;
+    const upd = () => {
+      ticking = false;
+      if (root.offsetParent === null || !cards.length) return;
+      const mid = innerHeight / 2, ys = cards.map(el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; });
+      let best = 0;
+      ys.forEach((y, i) => { if (Math.abs(y - mid) < Math.abs(ys[best] - mid)) best = i; });
+      if (best !== on) {
+        on = best;
+        cards.forEach((el, i) => el.classList.toggle("on", i === on));
+        steps.forEach((el, i) => { el.classList.toggle("on", i <= on); el.classList.toggle("now", i === on); });
+      }
+      if (rail && ys.length > 1) rail.style.setProperty("--p", Math.max(0, Math.min(1, (mid - ys[0]) / (ys[ys.length - 1] - ys[0]))).toFixed(3));
+    };
+    const ask = () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } };
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", ask);
+    document.addEventListener("view", ask);
+    upd();
+  });
+
   /* ---------- one month, hand to hand ---------- */
   $$("[data-month]").forEach(root => {
     const D = JSON.parse($(".mo-data", root).textContent);

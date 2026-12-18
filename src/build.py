@@ -274,16 +274,26 @@ def benefits():
 </section>
 ''' % (head_block(b['eb'], b['h2'], b['lead']).replace('class="h2"', 'class="h2" id="bnH"'), cards)
 
+TICK = '<svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>'
+
 def roles():
+    # a scroll flow, no clicks: the role card in the middle of the screen lights up and the list beside it follows
     r = C.ROLES
-    cards = ''.join('<li class="rv" style="--i:%d">%s<h3>%s</h3><p>%s</p></li>' % (i, ico(ic), n, p) for i, (ic, n, p) in enumerate(r['cards']))
-    return '''<section class="sec rl" id="roles" aria-labelledby="rlH">
-  <div class="wrap">
-    %s
-    <ul class="rl-g">%s</ul>
+    rail = ''.join('<li>%s<span>%s</span></li>' % (ico(ic), n) for ic, n, *_ in r['cards'])
+    cards = ''.join('<li class="rf-c"><div class="rf-t">%s<small>%s</small></div><h3>%s</h3><p>%s</p><ul>%s</ul></li>'
+                    % (ico(ic), where, n, line, ''.join('<li>%s%s</li>' % (TICK, x) for x in items)) for ic, n, where, line, items in r['cards'])
+    return '''<section class="sec rl" id="roles" aria-labelledby="rlH" data-roles>
+  <div class="wrap rf">
+    <div class="rf-h">
+      <p class="eb">%s</p>
+      <h2 class="h2" id="rlH">%s</h2>
+      <p class="lead">%s</p>
+      <ol class="rf-r" aria-hidden="true">%s</ol>
+    </div>
+    <ol class="rf-l">%s</ol>
   </div>
 </section>
-''' % (head_block(r['eb'], r['h2'], r['lead']).replace('class="h2"', 'class="h2" id="rlH"'), cards)
+''' % (r['eb'], r['h2'], r['lead'], rail, cards)
 
 def apps():
     a = C.APPS

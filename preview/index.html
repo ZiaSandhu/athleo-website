@@ -269,6 +269,9 @@ h1 em,h2 em,h3 em{font-style:normal;color:var(--blue)}
 .bn h3{margin-top:18px;font-size:23px}
 .bn p{margin-top:8px;font-size:15.5px;line-height:1.55}
 .bn-i{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;gap:6px}
+.bn .bn-i{margin-top:auto}
+/* each row of cards shares its title, text and chip lines, so the rows stay level when a title wraps */
+@supports (grid-template-rows:subgrid){.bn-g>li{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0}.bn{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;height:auto}.bn h3{align-self:end}.bn .bn-i{margin-top:0;align-self:start}}
 .bn-i span{padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--text)}
 .bn-more{margin-top:28px}
 @media(max-width:1000px){.bn-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -276,13 +279,37 @@ h1 em,h2 em,h3 em{font-style:normal;color:var(--blue)}
 
 /* ---------- roles ---------- */
 .rl{background:#fff}
-.rl-g{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:clamp(32px,4vw,52px)}
-.rl-g li{padding:24px 20px;border-radius:var(--r);background:var(--bg);border:1px solid var(--line)}
-.rl-g h3{margin-top:16px;font-size:20px}
-.rl-g p{margin-top:8px;font-size:15px;line-height:1.55}
-@media(max-width:1100px){.rl-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:720px){.rl-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.rl-g{grid-template-columns:minmax(0,1fr)}}
+/* five roles, a scroll flow: the heading and the list of roles stay in view, the card in the middle of the screen lights up */
+.rf{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,6vw,96px);align-items:start}
+.rf-h{position:sticky;top:calc(var(--hd) + 40px)}
+.rf-h .h2{margin-top:14px}.rf-h .lead{margin-top:20px}
+.rf-r{list-style:none;position:relative;margin-top:36px;display:grid;gap:14px;--p:0}
+.rf-r::before,.rf-r::after{content:"";position:absolute;left:23px;top:24px;bottom:24px;width:2px;border-radius:2px;background:var(--line)}
+.rf-r::after{background:var(--grass);width:3px;left:22.5px;transform-origin:top;transform:scaleY(var(--p))}
+.rf-r li{position:relative;z-index:1;display:flex;align-items:center;gap:14px;font-weight:600;font-size:16px;color:var(--muted);transition:color .3s}
+.rf-r .ico{background:#fff;border:1px solid var(--line);color:var(--muted);transition:background .3s,color .3s,border-color .3s}
+.rf-r li.on .ico{background:var(--blue-t);border-color:var(--blue-t);color:var(--blue)}
+.rf-r li.now{color:var(--ink)}
+.rf-r li.now .ico{background:var(--pitch);border-color:var(--pitch);color:var(--lime)}
+.rf-l{list-style:none;display:grid;gap:16px}
+.rf-c{padding:clamp(24px,3vw,36px);border-radius:var(--r);background:var(--bg);border:1px solid var(--line);transition:background .45s var(--e),border-color .45s,color .45s}
+.rf-t{display:flex;align-items:center;gap:14px}
+.rf-t small{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grass);transition:color .45s}
+.rf-t .ico{transition:background .45s,color .45s}
+.rf-c h3{margin-top:18px;font-size:clamp(26px,2.4vw,32px);transition:color .45s}
+.rf-c>p{margin-top:8px;font-size:16.5px;line-height:1.55}
+.rf-c ul{list-style:none;margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rf-c ul li{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);font-weight:600;font-size:15px;line-height:1.35;color:var(--ink);transition:background .45s,border-color .45s,color .45s}
+.rf-c .tk{flex:none;width:22px;height:22px;padding:3px;border-radius:50%;background:var(--blue-t);fill:none;stroke:var(--blue);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:background .45s,stroke .45s}
+.rf-c.on{background:var(--pitch);border-color:var(--pitch);color:rgba(255,255,255,.82)}
+.rf-c.on h3{color:#fff}
+.rf-c.on .rf-t small{color:var(--lime)}
+.rf-c.on .rf-t .ico{background:rgba(255,255,255,.1);color:var(--lime)}
+.rf-c.on ul li{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#fff}
+.rf-c.on .tk{background:var(--lime);stroke:var(--pitch)}
+@media(max-height:760px) and (min-width:901px){.rf-h .lead{font-size:16px;margin-top:14px}.rf-r{margin-top:24px;gap:4px}.rf-r .ico{width:40px;height:40px}.rf-r::before{left:19px;top:20px;bottom:20px}.rf-r::after{left:18.5px;top:20px;bottom:20px}}
+@media(max-width:900px){.rf{grid-template-columns:minmax(0,1fr)}.rf-h{position:static}.rf-r{display:none}}
+@media(max-width:520px){.rf-c ul{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- apps and trust ---------- */
 .ap-g{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:clamp(32px,4vw,52px)}
@@ -593,14 +620,19 @@ html.menu-open{overflow:hidden}
 <section class="sec" id="benefits" aria-labelledby="bnH">
   <div class="wrap">
     <div class="sec-h"><div><p class="eb">What Athleo does for you</p><h2 class="h2" id="bnH">Everything your academy runs on, <em>in one place</em></h2></div><div><p class="lead">The main parts, and what they change for your team. The full tour comes with your demo.</p></div></div>
-    <ul class="bn-g"><li class="rv" style="--i:0"><article class="bn"><span class="ico" aria-hidden="true"><svg><use href="#i-lead"/></svg></span><h3>Families join with one link</h3><p>Parents apply online from your link, add the details, documents and consents, and you approve each request.</p><p class="bn-i"><span>Enrollment requests</span><span>Onboarding</span><span>Consents</span></p></article></li><li class="rv" style="--i:1"><article class="bn"><span class="ico" aria-hidden="true"><svg><use href="#i-coin"/></svg></span><h3>Fees without the chasing</h3><p>Fees are created on schedule with discounts applied, families who owe get a reminder, and they pay by card or transfer.</p><p class="bn-i"><span>Automatic fees</span><span>Reminders</span><span>Memberships</span></p></article></li><li class="rv" style="--i:2"><article class="bn"><span class="ico" aria-hidden="true"><svg><use href="#i-cal"/></svg></span><h3>One calendar, one message</h3><p>Every group and session with its venue and coach, and one broadcast to every family when plans change.</p><p class="bn-i"><span>Groups</span><span>Broadcasts</span><span>Notifications</span></p></article></li><li class="rv" style="--i:0"><article class="bn"><span class="ico" aria-hidden="true"><svg><use href="#i-check"/></svg></span><h3>Attendance from the pitch side</h3><p>Coaches check in and mark attendance in seconds, and parents tell you about an absence from the app.</p><p class="bn-i"><span>Coach check in</span><span>Absence notices</span></p></article></li><li class="rv" style="--i:1"><article class="bn"><span class="ico" aria-hidden="true"><svg><use href="#i-chart"/></svg></span><h3>Every player’s progress</h3><p>Development reports, skill assessments and match stats, with MVP awards that families can see.</p><p class="bn-i"><span>Reports</span><span>Skill assessments</span><span>MVP awards</span></p></article></li><li class="rv" style="--i:2"><article class="bn"><span class="ico" aria-hidden="true"><svg><use href="#i-trophy"/></svg></span><h3>Tournaments without the paperwork</h3><p>Categories, fixtures, results and standings that parents and players follow live in the app.</p><p class="bn-i"><span>Fixtures</span><span>Standings</span><span>Consent</span></p></article></li><li class="rv" style="--i:0"><article class="bn"><span class="ico" aria-hidden="true"><svg><use href="#i-court"/></svg></span><h3>Courts rented by the hour</h3><p>The public books and pays by card from your own booking page, at the peak and off peak prices you set.</p><p class="bn-i"><span>Booking page</span><span>Price rules</span><span>VAT invoices</span></p></article></li><li class="rv" style="--i:1"><article class="bn"><span class="ico" aria-hidden="true"><svg><use href="#i-bag"/></svg></span><h3>An academy shop</h3><p>Kits, balls and equipment sold at the desk and in the parent app, with stock kept for each location.</p><p class="bn-i"><span>Point of sale</span><span>Stock</span><span>Parent app orders</span></p></article></li><li class="rv" style="--i:2"><article class="bn"><span class="ico" aria-hidden="true"><svg><use href="#i-target"/></svg></span><h3>Promotions that fill sessions</h3><p>Offers and announcements in the apps, and trial sessions that turn new players into members.</p><p class="bn-i"><span>Promotions</span><span>Trial players</span></p></article></li></ul>
+    <ul class="bn-g"><li class="rv" style="--i:0"><article class="bn"><span class="ico" aria-hidden="true"><svg><use href="#i-lead"/></svg></span><h3>Families join with one link</h3><p>Parents apply online from your link, add the details, documents and consents, and you approve each request.</p><p class="bn-i"><span>Enrollment</span><span>Onboarding</span><span>Consents</span></p></article></li><li class="rv" style="--i:1"><article class="bn"><span class="ico" aria-hidden="true"><svg><use href="#i-coin"/></svg></span><h3>Fees without the chasing</h3><p>Fees are created on schedule with discounts applied, families who owe get a reminder, and they pay by card or transfer.</p><p class="bn-i"><span>Automatic fees</span><span>Reminders</span><span>Memberships</span></p></article></li><li class="rv" style="--i:2"><article class="bn"><span class="ico" aria-hidden="true"><svg><use href="#i-cal"/></svg></span><h3>One calendar, one message</h3><p>Every group and session with its venue and coach, and one broadcast to every family when plans change.</p><p class="bn-i"><span>Groups</span><span>Broadcasts</span><span>Notifications</span></p></article></li><li class="rv" style="--i:0"><article class="bn"><span class="ico" aria-hidden="true"><svg><use href="#i-check"/></svg></span><h3>Attendance from the pitch side</h3><p>Coaches check in and mark attendance in seconds, and parents tell you about an absence from the app.</p><p class="bn-i"><span>Coach check in</span><span>Absence notices</span></p></article></li><li class="rv" style="--i:1"><article class="bn"><span class="ico" aria-hidden="true"><svg><use href="#i-chart"/></svg></span><h3>Every player’s progress</h3><p>Development reports, skill assessments and match stats, with MVP awards that families can see.</p><p class="bn-i"><span>Reports</span><span>Skill assessments</span><span>MVP awards</span></p></article></li><li class="rv" style="--i:2"><article class="bn"><span class="ico" aria-hidden="true"><svg><use href="#i-trophy"/></svg></span><h3>Tournaments, start to finish</h3><p>Categories, fixtures, results and standings that parents and players follow live in the app.</p><p class="bn-i"><span>Fixtures</span><span>Standings</span><span>Consent</span></p></article></li><li class="rv" style="--i:0"><article class="bn"><span class="ico" aria-hidden="true"><svg><use href="#i-court"/></svg></span><h3>Courts rented by the hour</h3><p>The public books and pays by card from your own booking page, at the peak and off peak prices you set.</p><p class="bn-i"><span>Booking page</span><span>Price rules</span><span>VAT invoices</span></p></article></li><li class="rv" style="--i:1"><article class="bn"><span class="ico" aria-hidden="true"><svg><use href="#i-bag"/></svg></span><h3>An academy shop</h3><p>Kits, balls and equipment sold at the desk and in the parent app, with stock kept for each location.</p><p class="bn-i"><span>Point of sale</span><span>Stock</span><span>Parent app orders</span></p></article></li><li class="rv" style="--i:2"><article class="bn"><span class="ico" aria-hidden="true"><svg><use href="#i-target"/></svg></span><h3>Promotions that fill sessions</h3><p>Offers and announcements in the apps, and trial sessions that turn new players into members.</p><p class="bn-i"><span>Promotions</span><span>Trial players</span></p></article></li></ul>
     <p class="bn-more"><a class="go" href="#features">See every feature in detail</a></p>
   </div>
 </section>
-<section class="sec rl" id="roles" aria-labelledby="rlH">
-  <div class="wrap">
-    <div class="sec-h"><div><p class="eb">Five roles</p><h2 class="h2" id="rlH">Everyone sees <em>what they need</em></h2></div><div><p class="lead">Owners, managers, coaches, parents and players each have their own app or view, in English or Arabic.</p></div></div>
-    <ul class="rl-g"><li class="rv" style="--i:0"><span class="ico" aria-hidden="true"><svg><use href="#i-key"/></svg></span><h3>Owners and directors</h3><p>Today at a glance, at the desk or in the admin app: sessions, attendance, fees, requests and what needs attention.</p></li><li class="rv" style="--i:1"><span class="ico" aria-hidden="true"><svg><use href="#i-branch"/></svg></span><h3>Managers</h3><p>The day to day running of their branch, with access set by their role, down to each action.</p></li><li class="rv" style="--i:2"><span class="ico" aria-hidden="true"><svg><use href="#i-whistle"/></svg></span><h3>Coaches</h3><p>Today’s schedule, check in, attendance, rosters, stats and development reviews, from the side of the pitch.</p></li><li class="rv" style="--i:3"><span class="ico" aria-hidden="true"><svg><use href="#i-users"/></svg></span><h3>Parents and families</h3><p>All their children in one place: schedule, attendance, progress, fees, tournaments, the gallery and the shop.</p></li><li class="rv" style="--i:4"><span class="ico" aria-hidden="true"><svg><use href="#i-ball"/></svg></span><h3>Players</h3><p>Their own calendar, attendance, stats and profile. Older children can have their own login, which the parent controls.</p></li></ul>
+<section class="sec rl" id="roles" aria-labelledby="rlH" data-roles>
+  <div class="wrap rf">
+    <div class="rf-h">
+      <p class="eb">Five roles</p>
+      <h2 class="h2" id="rlH">Everyone sees <em>what they need</em></h2>
+      <p class="lead">Owners, managers, coaches, parents and players each have their own app or view, in English or Arabic.</p>
+      <ol class="rf-r" aria-hidden="true"><li><span class="ico" aria-hidden="true"><svg><use href="#i-key"/></svg></span><span>Owners and directors</span></li><li><span class="ico" aria-hidden="true"><svg><use href="#i-branch"/></svg></span><span>Managers</span></li><li><span class="ico" aria-hidden="true"><svg><use href="#i-whistle"/></svg></span><span>Coaches</span></li><li><span class="ico" aria-hidden="true"><svg><use href="#i-users"/></svg></span><span>Parents and families</span></li><li><span class="ico" aria-hidden="true"><svg><use href="#i-ball"/></svg></span><span>Players</span></li></ol>
+    </div>
+    <ol class="rf-l"><li class="rf-c"><div class="rf-t"><span class="ico" aria-hidden="true"><svg><use href="#i-key"/></svg></span><small>Web admin and admin app</small></div><h3>Owners and directors</h3><p>Today at a glance, at the desk or on the go, and what needs attention.</p><ul><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Sessions and attendance</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Fees and who still owes</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Enrollment requests</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>The shop and venue booking</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Reports</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>The AI Assistant</li></ul></li><li class="rf-c"><div class="rf-t"><span class="ico" aria-hidden="true"><svg><use href="#i-branch"/></svg></span><small>Web admin and admin app</small></div><h3>Managers</h3><p>The day to day running of their branch, with access set by their role, down to each action.</p><ul><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Their branch at a glance</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Fees</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Enrollment requests</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Broadcasts</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Venue bookings</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>The AI Assistant</li></ul></li><li class="rf-c"><div class="rf-t"><span class="ico" aria-hidden="true"><svg><use href="#i-whistle"/></svg></span><small>Coach app</small></div><h3>Coaches</h3><p>Everything for today’s training, from the side of the pitch.</p><ul><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Today’s schedule</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Check in and attendance</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Team rosters</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Player stats</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Development reviews</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Tournaments</li></ul></li><li class="rf-c"><div class="rf-t"><span class="ico" aria-hidden="true"><svg><use href="#i-users"/></svg></span><small>Parent app</small></div><h3>Parents and families</h3><p>All their children in one place, from the schedule to the shop.</p><ul><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Schedule and attendance</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Progress reports</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Fees and payments</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Tournaments and consents</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Absence notices</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>The gallery and the shop</li></ul></li><li class="rf-c"><div class="rf-t"><span class="ico" aria-hidden="true"><svg><use href="#i-ball"/></svg></span><small>Player app</small></div><h3>Players</h3><p>Older children can have their own login, which the parent controls.</p><ul><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Their calendar</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Their attendance</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Their stats</li><li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Their profile</li></ul></li></ol>
   </div>
 </section>
 <section class="sec" id="apps" aria-labelledby="apH">
@@ -966,6 +998,30 @@ html.menu-open{overflow:hidden}
     const set = v => box.style.setProperty("--x", v + "%");
     r.addEventListener("input", () => set(r.value));
     set(r.value);
+  });
+
+  /* ---------- five roles: no clicks, the card nearest the middle of the screen lights up and the list follows ---------- */
+  $$("[data-roles]").forEach(root => {
+    const cards = $$(".rf-c", root), rail = $(".rf-r", root), steps = rail ? $$("li", rail) : [];
+    let on = -1, ticking = false;
+    const upd = () => {
+      ticking = false;
+      if (root.offsetParent === null || !cards.length) return;
+      const mid = innerHeight / 2, ys = cards.map(el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; });
+      let best = 0;
+      ys.forEach((y, i) => { if (Math.abs(y - mid) < Math.abs(ys[best] - mid)) best = i; });
+      if (best !== on) {
+        on = best;
+        cards.forEach((el, i) => el.classList.toggle("on", i === on));
+        steps.forEach((el, i) => { el.classList.toggle("on", i <= on); el.classList.toggle("now", i === on); });
+      }
+      if (rail && ys.length > 1) rail.style.setProperty("--p", Math.max(0, Math.min(1, (mid - ys[0]) / (ys[ys.length - 1] - ys[0]))).toFixed(3));
+    };
+    const ask = () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } };
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", ask);
+    document.addEventListener("view", ask);
+    upd();
   });
 
   /* ---------- one month, hand to hand ---------- */
