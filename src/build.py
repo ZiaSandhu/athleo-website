@@ -24,10 +24,20 @@ SIZES = {'football-aerial': (720, 1440), 'hero-pitch-night': (960, 1920)}
 
 TILES = [img for _, img, _ in C.SPORTS['tiles']]
 SIZES.update({k: (720, 1280) for k in TILES})
+def webp_size(path):
+    """Width and height of a WebP file, read from its header, so every photo carries its size (no image library needed)."""
+    import struct
+    with open(path, 'rb') as f: d = f.read(40)
+    if d[12:16] == b'VP8X': return 1 + int.from_bytes(d[24:27], 'little'), 1 + int.from_bytes(d[27:30], 'little')
+    if d[12:16] == b'VP8L': b = struct.unpack('<I', d[21:25])[0]; return (b & 0x3FFF) + 1, ((b >> 14) & 0x3FFF) + 1
+    w, h = struct.unpack('<HH', d[26:30]); return w & 0x3FFF, h & 0x3FFF
+def wh(name):
+    w, h = webp_size(os.path.join('assets', 'photos', name + '.webp'))
+    return ' width="%d" height="%d"' % (w, h)
 def photo(name, alt='', lazy=True, sizes='100vw', pos=''):
     a, b = SIZES.get(name, (960, 1920))
-    return ('<img src="assets/photos/%s-%d.webp" srcset="assets/photos/%s-%d.webp %dw, assets/photos/%s-%d.webp %dw" sizes="%s" alt="%s"%s%s>'
-            % (name, a, name, a, a, name, b, b, sizes, E(alt), ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"', ' style="object-position:%s"' % pos if pos else ''))
+    return ('<img src="assets/photos/%s-%d.webp" srcset="assets/photos/%s-%d.webp %dw, assets/photos/%s-%d.webp %dw" sizes="%s" alt="%s"%s%s%s>'
+            % (name, a, name, a, a, name, b, b, sizes, E(alt), wh('%s-%d' % (name, a)), ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"', ' style="object-position:%s"' % pos if pos else ''))
 
 def head_block(sec_eb, h2, lead='', tag='h2', extra=''):
     return ('<div class="sec-h"><div><p class="eb">%s</p><%s class="h2">%s</%s></div>%s</div>'
@@ -153,8 +163,8 @@ def hero_slide(i, img, origin):
     a, b = SIZES.get(img, (1280, 1920))
     d = 'data-' if i else ''
     return ('<picture class="hx-s%s" style="--o:%s"><source media="(max-width:640px)" %ssrcset="assets/photos/%s-port.webp">'
-            '<img %ssrc="assets/photos/%s-%d.webp" %ssrcset="assets/photos/%s-%d.webp %dw, assets/photos/%s-%d.webp %dw" sizes="100vw" alt=""%s></picture>'
-            % (' on' if i == 0 else '', origin, d, img, d, img, a, d, img, a, a, img, b, b, ' fetchpriority="high"' if i == 0 else ' decoding="async"'))
+            '<img %ssrc="assets/photos/%s-%d.webp" %ssrcset="assets/photos/%s-%d.webp %dw, assets/photos/%s-%d.webp %dw" sizes="100vw" alt=""%s%s></picture>'
+            % (' on' if i == 0 else '', origin, d, img, d, img, a, d, img, a, a, img, b, b, wh('%s-%d' % (img, a)), ' fetchpriority="high"' if i == 0 else ' decoding="async"'))
 
 def hero():
     R = C.HERO['reel']
@@ -200,20 +210,20 @@ def sports():
 def ai_section(sid='ai'):
     a = C.AI
     job = lambda ic, n, txt: '<li>%s<span><b>%s</b><q>%s</q></span></li>' % (ico(ic), n, txt)
-    who = ''.join('<li>%s<span><b>%s</b> \u00b7 <span>%s</span></span></li>' % (ico('users' if 'Owners' in n else 'whistle'), n, w) for n, w in a['who'])
+    who = ''.join('<li>%s<span><b>%s</b> \u00b7 <span>%s</span></span></li>' % (ico(i), n, w) for i, n, w in a['who'])
     chat = ''.join('<li class="%s"><small>%s%s</small><span>%s</span></li>' % ('me' if w == 'you' else 'bot', 'You' if w == 'you' else 'AI Assistant', '<em>Asks first</em>' if ask else '', txt) for w, txt, ask in a['chat'])
     pts = ''.join('<li>%s<b>%s</b><span>%s</span></li>' % (ico(ic), n, txt) for ic, n, txt in a['points'])
     return '''<section class="sec ai" id="%s" aria-labelledby="%sH">
   <div class="wrap">
     %s
     <ul class="ai-who" aria-label="Who uses it">%s</ul>
-    <div class="ai-g2"><div><h3 class="ai-jh">Ask it to do the work</h3><ul class="ai-j">%s</ul><h3 class="ai-jh">Ask it for the answer</h3><ul class="ai-j">%s</ul></div>
+    <div class="ai-g2"><div><h3 class="ai-jh">%s</h3><ul class="ai-j">%s</ul><h3 class="ai-jh">%s</h3><ul class="ai-j">%s</ul></div>
     <div class="ai-c"><p>For example</p><ul>%s</ul></div></div>
     <ul class="ai-p">%s</ul>
   </div>
 </section>
 ''' % (sid, sid, head_block(a['eb'], a['h2'], a['lead'], extra='<p class="ai-hl">%s</p>' % a['hl']).replace('class="h2"', 'class="h2" id="%sH"' % sid),
-       who, ''.join(job(*x) for x in a['do']), ''.join(job(*x) for x in a['report']), chat, pts)
+       who, a['do_h'], ''.join(job(*x) for x in a['do']), a['report_h'], ''.join(job(*x) for x in a['report']), chat, pts)
 
 def familiar():
     f = C.FAMILIAR
@@ -462,7 +472,8 @@ def prose(s):
 allp = prose(''.join(VIEWS.values()) + header() + footer())
 for bad in ['\u2014', '\u2013', ' - ']:
     if bad in allp: print('check connector:', repr(bad), allp[allp.index(bad) - 60: allp.index(bad) + 60])
-for word in ['Arabic', 'partner', 'seamless', 'cutting-edge', 'leverage', 'empower', 'robust', 'revolution', 'streamline', 'game changer', 'world-class', 'screenshot of']:
+# 'Arabic' is no longer checked: the December 2026 feature list confirms the whole platform is in English and Arabic (Ali, 18 Dec 2026)
+for word in ['partner', 'seamless', 'cutting-edge', 'leverage', 'empower', 'robust', 'revolution', 'streamline', 'game changer', 'world-class', 'screenshot of']:
     for m in re.finditer(re.escape(word), allp, re.I):
         print('check word:', word, '|', allp[max(0, m.start() - 50): m.end() + 50].replace('\n', ' '))
 
@@ -516,10 +527,14 @@ ORG = {'@type': 'Organization', '@id': COMPANY + '/#org', 'name': 'OptimaVenture
        'email': C.EMAIL, 'telephone': '+' + C.WA, 'address': {'@type': 'PostalAddress', 'streetAddress': 'Dubai Silicon Oasis', 'addressLocality': 'Dubai', 'addressCountry': 'AE'}}
 APP = {'@type': 'SoftwareApplication', '@id': DOMAIN + '/#app', 'name': 'Athleo', 'applicationCategory': 'BusinessApplication', 'applicationSubCategory': 'Sports academy management',
        'operatingSystem': 'Web, iOS, Android', 'url': DOMAIN + '/', 'provider': {'@id': COMPANY + '/#org'}, 'image': DOMAIN + '/assets/og/home.jpg',
-       'description': 'Sports academy software for the UAE: enrollment, fees, schedules, attendance, player progress, tournaments and court booking, with an AI Assistant.',
-       'featureList': ['Enrollment with one branded link', 'Monthly fees, reminders, card payments and transfer slips', 'Session calendar and broadcasts', 'Attendance marked by coaches',
-                       'Development reviews, stats, appreciations and MVP awards', 'Tournaments with consent and fees in the app', 'Court booking with card payment', 'Promotions',
-                       'Branches, roles and white label', 'AI Assistant for owners, managers and coaches']}
+       'description': 'Sports academy software for the UAE: players and families, fees, training, tournaments, court booking and an academy shop, in English and Arabic, with an AI Assistant.',
+       'inLanguage': ['en', 'ar'],
+       'featureList': ['Online enrollment, digital onboarding and consent requests', 'Fees, memberships, reminders, card payments, transfer receipts and VAT invoices',
+                       'Groups, session calendar, broadcasts, WhatsApp and email', 'Attendance marked by coaches, coach check in and absence notices',
+                       'Development reports, skill assessments, match stats and MVP awards', 'Tournaments with categories, fixtures, results and standings',
+                       'Venue and court booking page with online card payment and price rules', 'Academy shop with stock, point of sale and orders in the parent app',
+                       'Promotions and in-app campaigns', 'Dashboard, branches, roles, audit log and your own branded app', 'English and Arabic',
+                       'AI Assistant that answers questions from the academy\'s live data']}
 def ld(k, body):
     g = [ORG, {'@type': 'WebSite', '@id': DOMAIN + '/#website', 'url': DOMAIN + '/', 'name': 'Athleo', 'publisher': {'@id': COMPANY + '/#org'}, 'inLanguage': 'en'}, APP]
     crumbs = [{'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': DOMAIN + '/'}]
@@ -562,10 +577,33 @@ C.PAGES['404'] = dict(path='', name='Page not found', t='Page not found | Athleo
 doc = (head('404', '/', '<meta name="robots" content="noindex">\n<link rel="stylesheet" href="/assets/site.css?v=%s">\n' % VER['css']) + '<body data-page="404">\n' + sprite + '\n' + header()
        + '<main id="main">\n<div class="view" data-view="404">\n%s</div>\n</main>\n' % NF + footer() + '<script src="/assets/site.js?v=%s"></script>\n</body>\n</html>\n' % VER['js'])
 open(OUT + '/404.html', 'w').write(links(doc, '404', '/')); del C.PAGES['404']
+# sitemap dates: a page's date moves only when the page itself changes. src/lastmod.json keeps each page's
+# fingerprint and date; commit it with the site. The ?v= asset numbers are left out of the fingerprint.
+def page_dates(keys, file_of):
+    import hashlib, datetime
+    rec_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lastmod.json')
+    rec = json.load(open(rec_file)) if os.path.exists(rec_file) else {}
+    today = datetime.date.today().isoformat()
+    out = {}
+    for k in keys:
+        fp = hashlib.sha256(re.sub(r'\?v=[0-9a-f]+', '', open(file_of(k)).read()).encode()).hexdigest()[:16]
+        old = rec.get(k) or {}
+        out[k] = old['date'] if old.get('hash') == fp else today
+        rec[k] = {'hash': fp, 'date': out[k]}
+    with open(rec_file, 'w') as f: json.dump(rec, f, indent=1, sort_keys=True); f.write('\n')
+    return out
+
+DATES = page_dates(list(C.PAGES), lambda k: OUT + '/' + C.PAGES[k]['path'] + 'index.html')
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
-    '  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n' % (page_url(k), TODAY) for k in C.PAGES) + '</urlset>\n'
+    '  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n' % (page_url(k), DATES[k]) for k in C.PAGES) + '</urlset>\n'
 open(OUT + '/sitemap.xml', 'w').write(sm)
 open(OUT + '/robots.txt', 'w').write('User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n' % DOMAIN)
+
+# files that must sit at the site's root exactly as they are, such as the Google Search Console or Bing verification file: put them in src/root/
+_root = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'root')
+if os.path.isdir(_root):
+    for _f in os.listdir(_root):
+        if os.path.isfile(os.path.join(_root, _f)) and not _f.startswith(('.', 'README')): shutil.copy(os.path.join(_root, _f), os.path.join(OUT, _f))
 
 used = set()
 for f in written + [OUT + '/assets/site.css']:

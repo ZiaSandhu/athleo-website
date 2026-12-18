@@ -205,7 +205,7 @@ def crm_privacy():
                 'Ask Optima works with the AI service your company chooses and connects with its own key: Anthropic (Claude) or OpenAI (ChatGPT). When a user asks Ask Optima something, the request and the records needed to answer it are sent to that service, under your company\'s own account and that service\'s terms with your company.',
                 'Ask Optima tells the user what it is about to change and waits for a yes before it changes anything. Each user gets answers only from the records they are allowed to see.']),
             ('connected', 'Services your company connects', [
-                'Your company can connect Optima CRM to other services, such as property portals (Bayut, Property Finder and Dubizzle), Meta (Facebook and Instagram lead ads, and WhatsApp) and email. When it does, data moves between Optima CRM and that service as your company sets it up, under that service\'s own terms.',
+                'Your company can connect Optima CRM to other services, such as property portals (Bayut, Property Finder and Dubizzle), Meta (Facebook and Instagram lead ads, and WhatsApp campaigns), Mailchimp for email campaigns, and email. When it does, data moves between Optima CRM and that service as your company sets it up, under that service\'s own terms.',
                 'Card payments made in the apps, such as rent paid by a tenant, are handled by a card payment provider under its own security standards.']),
             ('sharing', 'Who we share it with', [
                 'We do not sell personal data. We share it only with the services that help us run the Platform, and only what each one needs:',
@@ -336,15 +336,15 @@ ATH_FIELDS = ('your academy\'s name', 'your sport, the number of players, your l
 
 def athleo_privacy():
     return dict(key='privacy-policy', title='Privacy Policy', eb='Legal', updated=UPDATED,
-        lead='How we collect, use and protect information on this website and in Athleo: the web console, the coach app and the parent app.',
+        lead='How we collect, use and protect information on this website and in Athleo: the web admin, the admin, coach, parent and player apps, and the booking page.',
         summary=['Each academy decides what goes into its own Athleo, and we handle that data for the academy.',
                  'Athleo keeps academies\', parents\' and players\' records on servers in the UAE.',
-                 'The AI Assistant sends requests to OpenAI and Anthropic to work out its answers, and asks before it changes or sends anything.',
+                 'The AI Assistant sends requests to OpenAI and Anthropic to work out its answers, and only sees what the person asking is allowed to see.',
                  'We never sell personal data or use children\'s data for advertising. This website sets no cookies.'],
         sections=[
             ('who-we-are', 'Who we are', who(('Athleo', 'We sell, set up and support Athleo for sports academies.')) + [
                 'Our group company <b>OptimaGeeks LLC</b> builds Athleo and publishes the Ath-leo app on Google Play for us.',
-                'This policy covers this website and the Athleo platform: the web console, the coach app, the parent app and the court booking page (together, "Athleo").']),
+                'This policy covers this website and the Athleo platform: the web admin, the admin app, the coach app, the parent app, the player app, the academy shop and the court booking page (together, "Athleo").']),
             ('roles', 'Who decides how data is used', [
                 ('ul', ['<b>Website visitors and demo requests:</b> we decide, and this policy explains how.',
                         '<b>Academy accounts and billing:</b> we decide how we use the business contact and billing details of the academies we work with.',
@@ -354,29 +354,30 @@ def athleo_privacy():
                 ('h3', 'On this website'),
                 ] + enquiry(ATH_FIELDS, 'If your academy starts using Athleo, the rest of this policy applies too.') + [
                 ('h3', 'In Athleo'),
-                ('ul', ['<b>Accounts:</b> for owners, managers, coaches, parents or guardians, and players given access by their academy: name, email address, phone number, role and sign in details.',
-                        '<b>Players:</b> name, date of birth, sport, group or team, and what the academy or a parent adds, such as medical notes and emergency contacts.',
-                        '<b>Activity:</b> sessions and venues, attendance, development reviews, session stats, appreciations and MVP awards, tournament entries and consent, and broadcasts.',
-                        '<b>Fees and bookings:</b> fees due and paid, transfer slips, and court bookings, including the name and contact details of the person who books.',
-                        '<b>Photos and files</b> you upload, such as a transfer slip.',
+                ('ul', ['<b>Accounts:</b> for owners, managers, coaches, parents or guardians, adult players, and players given access by their academy: name, email address, phone number, role and sign in details.',
+                        '<b>Players:</b> name, date of birth, sport, group or team, profile photo, and what the academy or a parent adds, such as documents, medical notes and emergency contacts.',
+                        '<b>Activity:</b> sessions and venues, attendance, absence notices, coach check ins, development reviews, skill assessments, session stats, appreciations and MVP awards, tournament entries, consent requests and answers, broadcasts and gallery photos.',
+                        '<b>Fees, bookings and the shop:</b> fees due and paid, memberships, transfer receipts, invoices, court bookings and shop orders, including the name and contact details of the person who books or orders.',
+                        '<b>Photos and files</b> you upload, such as a transfer receipt, a document or a spreadsheet of players to import.',
                         '<b>Devices:</b> device identifiers, the token used to send push notifications, app version and logs.']),
                 'Medical notes are sensitive information. They are added only by the academy or a parent, and only the people the academy allows can see them.']),
             ('how-we-use', 'How we use it', [
-                ('ul', ['to run Athleo for each academy: enrollment, fees, schedules, attendance, progress, tournaments, court booking and broadcasts;',
+                ('ul', ['to run Athleo for each academy: enrollment and onboarding, fees, schedules, attendance, progress, tournaments, court booking, the shop and broadcasts;',
                         'to show each person what their role allows: coaches see the groups they coach, parents see their own children, and academy owners and managers see their academy;',
-                        'to send session reminders, fee reminders and academy broadcasts by push notification;',
+                        'to send session reminders, fee reminders and academy broadcasts by push notification, sign in codes, reminders and invites by WhatsApp, and emails;',
                         'to give support, keep Athleo secure and improve it;',
                         'to send academies notices about the service and their invoices.']),
                 'We use personal data because an academy or a user asked us to, because we need it for our contract with the academy, because the law requires it, or to keep Athleo secure.']),
             ('ai', 'The AI Assistant', [
-                'Academy owners and managers can use the AI Assistant in the web console, and coaches can use it in the coach app. To work out an answer, it sends the request and the records it needs to OpenAI or Anthropic, which act as our service providers. Their servers may be outside the UAE.',
-                'The AI Assistant tells you what it is about to change or send and waits for your yes. It works only within what your role allows and only with your own academy\'s records.']),
+                'The AI Assistant is in the web admin and the admin app. It answers questions from the academy\'s own records. To work out an answer, it sends the request and the records it needs to OpenAI or Anthropic, which act as our service providers. Their servers may be outside the UAE.',
+                'It only sees what the person asking is allowed to see, and only their own academy\'s records.',
+                'A user can also connect another AI app to Athleo through a personal connection. That app can then read the academy data the user\'s role allows. The user chooses that app, and its own terms and privacy policy apply to what it reads.']),
             ('payments', 'Payments', [
-                'Card payments for fees, tournaments and court bookings are handled by a card payment provider under its own security standards. Transfer slips are kept so that the academy can approve or reject them.']),
+                'Card payments for fees, tournaments, court bookings and shop orders are handled by a card payment provider under its own security standards. Transfer receipts are kept so that the academy can approve or reject them.']),
             ('children', 'Children', [
                 'Many academies coach children, so Athleo holds information about them. A child\'s details are added by a parent or guardian, or by the academy.',
                 ('ul', ['The academy must have a parent\'s or guardian\'s permission before it adds a child\'s details, medical notes or photos.',
-                        'A player under 18 can have their own access only if the academy gives it, with a parent\'s or guardian\'s agreement.',
+                        'A player under 18 can have their own login only if the academy gives it, with a parent\'s or guardian\'s agreement, and the parent controls it. Consent requests for photos, travel or medical matters go to the right guardian.',
                         'We never sell children\'s data, and we never use it for advertising.',
                         'Parents and guardians can ask the academy, or us, to see, correct or delete their child\'s information.'])]),
             ('sharing', 'Who we share it with', [
@@ -386,6 +387,9 @@ def athleo_privacy():
                         'the card payment provider;',
                         'OpenAI and Anthropic, for the AI Assistant;',
                         'Apple and Google, which deliver push notifications to phones;',
+                        'the WhatsApp and email services that deliver sign in codes, reminders, invites and emails;',
+                        'other booking apps, when an academy chooses to keep its court calendar in step with them;',
+                        'other AI apps, when a user connects them through a personal connection;',
                         'our group company OptimaGeeks, as explained below;',
                         'professional advisers, and public authorities when the law requires it.']),
                 TEAM_ACCESS]),
@@ -400,7 +404,7 @@ def athleo_privacy():
                 'Data is encrypted while it travels between your device and Athleo. Access is limited by role, so coaches, parents and staff see only what they need. No system is perfectly secure, but we take reasonable care, and we will tell the academies affected without delay if a problem puts data at risk.']),
             ('your-rights', 'Your rights', rights(['If the data is Academy Data, we will pass your request to the academy and help them answer you.'])),
             ('delete-account', 'Deleting your account', ['To ask for your Athleo account, or your child\'s information, to be deleted, see <a href="#delete-account">Delete your account</a>.']),
-            ('cookies', 'Cookies', cookies('The web console and the apps keep you signed in and secure with what they need on your device. They do not use advertising cookies.')),
+            ('cookies', 'Cookies', cookies('The web admin, the booking page and the apps keep you signed in and secure with what they need on your device. They do not use advertising cookies.')),
             ('other-sites', 'Other websites', ['Athleo and this website may link to websites and services we do not run. Their own privacy policies apply.']),
             ('changes', 'Changes to this policy', changes()),
             ('contact', 'Contact us', contact_block('Athleo privacy')),
@@ -410,12 +414,12 @@ def athleo_terms():
     return dict(key='terms', title='Terms and Conditions', eb='Legal', updated=UPDATED,
         lead='The terms for academies that use Athleo, for the people they invite, and for this website.',
         summary=['Academies subscribe to Athleo. Coaches, parents and players use it through their academy.',
-                 'Academy fees, tournament fees and court bookings are owed to the academy, which handles refunds.',
+                 'Academy fees, tournament fees, court bookings and shop orders are owed to the academy, which handles refunds.',
                  'The academy owns its data, and must have permission for children\'s details, medical notes and photos.',
                  'UAE law applies, and the courts of Dubai decide any dispute.'],
         sections=[
             ('about', 'About these terms', [
-                'These terms govern Athleo: the web console, the coach app, the parent app and the court booking page (together, "Athleo"), and this website.',
+                'These terms govern Athleo: the web admin, the admin app, the coach app, the parent app, the player app, the academy shop and the court booking page (together, "Athleo"), and this website.',
                 'Athleo is provided by <b>%s</b> ("OptimaVentures", "we", "us"), a free zone company in %s. Our group company OptimaGeeks LLC builds Athleo and publishes the Ath-leo app on Google Play for us. OptimaVentures is the only contracting party for academies.' % (CO, ADDR),
                 'By using Athleo, you agree to these terms. If your academy has a signed agreement or an accepted quote with us, it applies together with these terms, and it wins where the two differ.']),
             ('definitions', 'Words we use', [
@@ -432,7 +436,7 @@ def athleo_terms():
             ('users', 'For coaches, parents and players', [
                 'You get access through your academy. Use Athleo only for your academy\'s activities, keep your sign in details private, and add only information you have the right to share. Questions about sessions, fees or your child\'s records go to your academy first.']),
             ('service', 'What Athleo includes', [
-                'Athleo helps academies run enrollment, fees, schedules, broadcasts, attendance, player progress, tournaments, court booking and promotions. We may:',
+                'Athleo helps academies run players and families, enrollment, fees, schedules, broadcasts, attendance, player progress, tournaments, court booking, an academy shop and promotions. We may:',
                 ('ul', ['update, change or improve features;',
                         'add new features;',
                         'offer features or pricing differently from one academy to another;',
@@ -443,9 +447,10 @@ def athleo_terms():
             ('apps', 'The apps', [
                 'The Athleo apps are subject to these terms, and their availability may depend on the app stores. Apple Inc. and Google LLC are not responsible for Athleo or its content. We do not promise that the apps will always be available or free of errors.']),
             ('ai', 'The AI Assistant', [
-                'The AI Assistant uses OpenAI and Anthropic to work out its answers. It tells you what it is about to change or send and waits for your yes. AI can make mistakes: check what it prepares before you approve it. The Academy is responsible for the changes and messages its Users approve.']),
+                'The AI Assistant uses OpenAI and Anthropic to work out its answers from the Academy\'s records, and it only sees what the person asking is allowed to see. AI can make mistakes: check an answer before you act on it.',
+                'A User may connect another AI app through a personal connection. That app reads the data the User\'s role allows, under its own terms. The Academy is responsible for the connections its Users make.']),
             ('payments', 'Fees and bookings paid through Athleo', [
-                'Monthly fees, tournament fees and court bookings paid through Athleo are owed to the Academy. Card payments are handled by a card payment provider.',
+                'Fees, tournament fees, court bookings and shop orders paid through Athleo are owed to the Academy. Card payments are handled by a card payment provider.',
                 'Questions about an amount, a discount or a refund go to the Academy, which decides them under its own rules. Court bookings can be cancelled free of charge until the cut off the Academy sets, and the refund goes back to the card.']),
             ('billing', 'The Academy\'s subscription', [
                 ('ul', ['Athleo is priced by the parts the Academy uses and the size of the Academy, in a written quote in AED.',
@@ -480,7 +485,7 @@ def athleo_terms():
 
 def athleo_delete():
     return dict(key='delete-account', title='Delete your account', eb='Athleo apps', updated=UPDATED, kind='delete',
-        lead='How to ask for your Athleo account, or your child\'s information, to be deleted. This covers the Ath-leo app by OptimaGeeks LLC on Google Play, the Athleo coach and parent apps, and the web console.',
+        lead='How to ask for your Athleo account, or your child\'s information, to be deleted. This covers the Ath-leo app by OptimaGeeks LLC on Google Play, the Athleo admin, coach, parent and player apps, the web admin and the booking page.',
         sections=[
             ('how', 'How to ask', [
                 'Your Athleo account was set up through your academy. You can ask your academy or us.',
@@ -492,7 +497,7 @@ def athleo_delete():
                 ('table', ['', 'What happens'], [
                     ['<b>Your account</b>', 'Your sign in, name, email, phone number and notification settings are deleted.'],
                     ['<b>Your devices</b>', 'The device identifiers and tokens used to send you notifications are deleted.'],
-                    ['<b>Photos and files</b>', 'Photos and files you uploaded, such as transfer slips, are deleted.'],
+                    ['<b>Photos and files</b>', 'Photos and files you uploaded, such as transfer receipts, are deleted.'],
                     ['<b>Your child\'s profile</b>', 'Deleted with your account, together with their attendance, progress and medical notes. If your child is still enrolled, we first check with the academy, because the academy decides what it must keep.'],
                     ['<b>Fee and payment records</b>', 'Kept for as long as UAE law requires, then deleted.'],
                     ['<b>Backups</b>', 'Copies are removed as our backups expire.']]),

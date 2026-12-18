@@ -302,5 +302,76 @@ def academy(flow):
     return svg('pitch', 'Branches joined in one view for the owner, and the app in your academy\u2019s own colours', ''.join(b))
 
 
-ART = dict(fees=fees, schedules=schedules, attendance=attendance, progress=progress, tournaments=tournaments,
+# ---------------------------------------------------------------- players and families: apply, join, consent
+def families(flow):
+    b = []
+    # the parent's phone: onboarding step by step
+    ph = rect(40, 46, 180, 344, 28, '#fff') + rect(52, 60, 156, 316, 18, '#F1F5F9')
+    ph += ic('link', 62, 79, 18) + T(86, 93, 'Join the academy', 12.5, 700)
+    b.append(pop(ph, .05))
+    for k, n in enumerate(('Details', 'Documents', 'Consents')):
+        y = 132 + k * 62
+        row = rect(64, y, 132, 46, 12, '#fff') + T(80, y + 28, n, 13.5, 700)
+        b.append(pop(row, .25 + .12 * k))
+        b.append(pop(badge(178, y + 23, 'ok'), .9 + .25 * k))
+    b.append(pop(rect(64, 324, 132, 38, 19, LIME) + T(130, 348, 'Request sent', 13, 700, PITCH, 'middle'), 1.7))
+    b.append(line('M226 210 C 246 210 246 150 262 150', 1.9, LIME, 3, .9, ' marker-end="url(#arf)"'))
+    # the family, in one row of the academy's list
+    fam = rect(272, 46, 288, 214, 20)
+    fam += ic('users', 292, 66, 22) + T(322, 83, 'FAMILY', 10.5, 700, MUTED, ls=.8) + T(540, 83, 'Approved', 12, 700, GRASS, 'end')
+    rows = (('users', 'Parent', 'App access'), ('users', 'Second guardian', 'App access'), ('ball', 'Child', 'Under 10'), ('ball', 'Child', 'Under 12'))
+    for k, (icn, n, tag) in enumerate(rows):
+        y = 104 + k * 38
+        fam += '<path d="M292 %d h248" stroke="#E2E8F0" stroke-width="1.5"/>' % (y - 6)
+        fam += ic(icn, 292, y + 4, 20, BLUE) + T(322, y + 19, n, 13.5, 600)
+        fam += rect(452, y + 3, 88, 24, 12, BLUE_T) + T(496, y + 19, tag, 11, 700, BLUE, 'middle')
+    b.append(pop(fam, 2.1))
+    # consent requests, followed until the guardian answers
+    b.append(pop(T(272, 296, 'CONSENT REQUESTS', 10.5, 700, LIME, ls=.8), 2.5))
+    for k, (n, kind, st) in enumerate((('Photo', 'ok', 'Given'), ('Travel', 'ok', 'Given'), ('Medical', 'late', 'Waiting'))):
+        x = 272 + k * 98
+        chip = rect(x, 310, 90, 80, 16) + T(x + 14, 340, n, 13.5, 700) + T(x + 14, 374, st, 12, 600, GRASS if kind == 'ok' else AMBER)
+        b.append(pop(chip + badge(x + 82, 312, kind), 2.6 + .15 * k))
+    defs = '<defs><marker id="arf" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1 9 5 1 9" fill="none" stroke="%s" stroke-width="2.2"/></marker></defs>' % LIME
+    return svg('pitch', 'A parent applies on their phone with details, documents and consents; the family joins with its guardians and children; consent requests are followed until they are answered', defs + ''.join(b))
+
+
+# ---------------------------------------------------------------- the academy shop: product, stock, till
+def shop(flow):
+    b = []
+    # a product with its sizes
+    pr = rect(40, 46, 250, 210, 20)
+    pr += ('<path d="M92 96 l22 -14 h12 a12 10 0 0 0 24 0 h12 l22 14 -12 26 -12 -6 v56 h-68 v-56 l-12 6z" fill="%s"/>' % BLUE +
+           '<path d="M126 82 a12 10 0 0 0 24 0" fill="none" stroke="%s" stroke-width="3"/><path d="M114 138 h48" stroke="%s" stroke-width="5"/>' % (LIME, LIME))
+    pr += T(234, 104, 'Academy kit', 14, 700, INK, 'middle') + T(234, 124, 'Sizes and colours', 11.5, 500, MUTED, 'middle')
+    pr += ''.join('<circle cx="%d" cy="150" r="8" fill="%s"/>' % (214 + k * 20, c) for k, c in enumerate((BLUE, GRASS, INK)))
+    for k, sz in enumerate(('S', 'M', 'L', 'XL')):
+        x = 62 + k * 54
+        on = sz == 'M'
+        pr += rect(x, 200, 44, 34, 10, LIME if on else '#fff', '' if on else ' stroke="#CBD5E1" stroke-width="1.5"') + T(x + 22, 222, sz, 13, 700, PITCH if on else INK, 'middle')
+    b.append(pop(pr, .05))
+    # stock for each location
+    st = rect(40, 276, 250, 140, 20) + ic('box', 58, 292, 20) + T(86, 307, 'STOCK', 10.5, 700, MUTED, ls=.8)
+    st += T(58, 336, 'Main store', 12.5, 600) + rect(58, 344, 214, 12, 6, '#E2E8F0')
+    st += T(58, 382, 'Venue 2', 12.5, 600) + rect(58, 390, 214, 12, 6, '#E2E8F0')
+    b.append(pop(st, .3))
+    b.append(pop(rect(58, 344, 186, 12, 6, GRASS), .7))
+    b.append(pop(rect(58, 390, 34, 12, 6, AMBER) + rect(198, 364, 74, 24, 12, '#FEF3C7') + T(235, 381, 'Reorder', 11.5, 700, '#B45309', 'middle'), 1.0))
+    b.append(line('M298 150 L 326 150', 1.2, LIME, 3, .9, ' marker-end="url(#ars)"'))
+    # the till at the desk
+    tl = rect(336, 46, 224, 370, 20) + ic('bag', 354, 64, 22) + T(384, 81, 'Basket', 15, 700)
+    for k, (icn, n) in enumerate((('bag', 'Academy kit, M'), ('ball', 'Football'), ('box', 'Water bottle'))):
+        y = 104 + k * 40
+        tl += rect(354, y, 188, 32, 9, '#F1F5F9') + ic(icn, 364, y + 6, 20) + T(394, y + 21, n, 12.5, 600)
+    tl += '<path d="M354 234 h188" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="4 4"/>' + T(354, 258, 'VAT included', 12, 600, MUTED)
+    b.append(pop(tl, 1.4))
+    for k, (n, on) in enumerate((('Cash', False), ('Card', True), ('Add to the family\u2019s fees', False))):
+        y = 276 + k * 44
+        b.append(pop(rect(354, y, 188, 36, 18, LIME if on else '#fff', '' if on else ' stroke="#CBD5E1" stroke-width="1.5"') + T(448, y + 23, n, 12.5, 700, PITCH if on else INK, 'middle'), 1.8 + .12 * k))
+    b.append(pop(ic('phone', 40, 428, 18, LIME, 2) + T(64, 442, 'Parents can also order in the parent app', 12.5, 600, '#fff'), 2.3))
+    defs = '<defs><marker id="ars" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1 9 5 1 9" fill="none" stroke="%s" stroke-width="2.2"/></marker></defs>' % LIME
+    return svg('navy', 'An academy kit with its sizes and colours, stock kept for each location with a reorder alert, and a basket at the till paid by cash, card or added to the family\u2019s fees', defs + ''.join(b))
+
+
+ART = dict(families=families, shop=shop, fees=fees, schedules=schedules, attendance=attendance, progress=progress, tournaments=tournaments,
            courts=courts, promotions=promotions, academy=academy)

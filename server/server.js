@@ -16,6 +16,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 /* settings: from server/.env if it exists, then from the environment */
 const envFile = path.join(__dirname, '.env');
@@ -147,13 +148,27 @@ const handleLead = async (req, res) => {
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.mp4': 'video/mp4' };
+// text files are sent compressed (gzip) when the browser accepts it: smaller pages load faster, which search engines reward
+const ZIP = new Set(['.html', '.css', '.js', '.json', '.svg', '.xml', '.txt']);
+const zipped = new Map();   // compressed copies, kept in memory until the file changes
+const gzipOf = (f, mtime) => {
+  const key = f + ':' + mtime;
+  if (!zipped.has(key)) zipped.set(key, zlib.gzipSync(fs.readFileSync(f), { level: 9 }));
+  return zipped.get(key);
+};
+// addresses of the old me.optima-crm.com site that search engines know: each moves to the nearest new page
+const OLD = { '/en': '/', '/en/about': '/', '/en/faq': '/', '/en/real-estate-software': '/',
+  '/en/privacy': '/privacy-policy/', '/en/terms': '/terms/', '/en/terms.html': '/terms/' };
 const serveFile = (req, res) => {
+  // one address per site: www.example.com moves to example.com, so search engines see one site, not two
+  const host = String(req.headers.host || '').toLowerCase();
+  if (host.startsWith('www.') && ALLOWED_ORIGINS.includes('https://' + host.slice(4))) { res.writeHead(301, { Location: 'https://' + host.slice(4) + req.url }); return res.end(); }
   let p;
   try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch (e) { res.writeHead(400); return res.end(); }
   let f = path.normalize(path.join(ROOT, p));
   if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
-  // the old Optima CRM site kept its legal pages under /en/: send those addresses to the new pages
-  const moved = { '/en/privacy': '/privacy-policy/', '/en/privacy/': '/privacy-policy/', '/en/terms': '/terms/', '/en/terms/': '/terms/', '/en/terms.html': '/terms/' }[p];
+  let moved = OLD[p.length > 1 ? p.replace(/\/$/, '') : p];
+  if (!moved && p.startsWith('/en/') && !fs.existsSync(f)) moved = '/';
   if (moved && fs.existsSync(path.join(ROOT, moved, 'index.html'))) { res.writeHead(301, { Location: moved }); return res.end(); }
   if (fs.existsSync(f) && fs.statSync(f).isDirectory()) {
     if (!p.endsWith('/')) { res.writeHead(301, { Location: p + '/' }); return res.end(); }
@@ -165,8 +180,16 @@ const serveFile = (req, res) => {
     if (fs.existsSync(nf) && req.method !== 'HEAD') { res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return fs.createReadStream(nf).pipe(res); }
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Not found');
   }
-  const ext = path.extname(f).toLowerCase(), size = fs.statSync(f).size;
+  const ext = path.extname(f).toLowerCase(), st = fs.statSync(f), size = st.size;
   const head = { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=604800', 'Accept-Ranges': 'bytes' };
+  if (ZIP.has(ext)) {
+    head.Vary = 'Accept-Encoding';
+    if (/\bgzip\b/.test(req.headers['accept-encoding'] || '') && !req.headers.range) {
+      const body = gzipOf(f, st.mtimeMs);
+      res.writeHead(200, { ...head, 'Content-Encoding': 'gzip', 'Content-Length': body.length });
+      return res.end(req.method === 'HEAD' ? undefined : body);
+    }
+  }
   // part of a file on request: iPhones only play a video when the server can send it in parts
   const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
   if (m && (m[1] || m[2])) {

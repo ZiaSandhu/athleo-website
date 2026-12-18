@@ -9,7 +9,7 @@ The website for Athleo, the sports academy app from OptimaVentures. This folder 
 | Page | Address | What is on it |
 |---|---|---|
 | Home | `/` | Hero ("Just ask. Athleo does the admin."), sports, AI Assistant, the drag comparison, one month hand to hand, what it does, roles, apps, getting started, questions |
-| Features | `/features/` | Every part as a drawing with four short points: fees, schedules, attendance, progress and MVP awards, tournaments, court booking, promotions, branches and brand. The full detail for each part sits in a folded "Everything in ..." panel |
+| Features | `/features/` | Every part as a drawing with four short points: players and families, fees, schedules and messages, attendance, progress and MVP awards, tournaments, court booking, the academy shop, promotions, and the dashboard with branches and brand. The full detail for each part sits in a folded "Everything in ..." panel |
 | Book a demo | `/book-a-demo/` | Demo form, what happens next, how pricing works (`#pricing`), WhatsApp, email, office |
 | Privacy Policy | `/privacy-policy/` | How Athleo handles academy, player and parent data |
 | Terms and Conditions | `/terms/` | The terms for using Athleo |
@@ -23,7 +23,7 @@ python3 build.py      # writes ../dist (the live site) and ../preview (one file 
 ```
 - **`src/content.py`:** every word on the site, with its sources at the top.
 - **`src/build.py`:** the pages, the "Sound familiar?" drawings and the build.
-- **`src/feature_art.py`:** the eight Features page drawings (SVG, drawn in code, never screenshots). Each one plays once as it scrolls into view.
+- **`src/feature_art.py`:** the ten Features page drawings (SVG, drawn in code, never screenshots). Each one plays once as it scrolls into view.
 - **`src/tools/hero_reel.py`:** crops and darkens the hero reel photos.
 - **`src/legal.py`:** the words of the Privacy, Terms, Delete account and 404 pages. The same file is in `optimaventures_v2/legal/legal.py` and `optima-crm-website/src/legal.py`. When you change one, copy it to the other two so the three sites stay in step.
 - **`src/css/athleo.css`, `src/js/athleo.js`:** the look and the behaviour.
@@ -42,14 +42,11 @@ The Features page leads with drawings, and keeps the reading text out of the way
 Nothing else is used:
 - **The Athleo page on optimaventures.ae** (`src/parts/40_athleo.html` in the `optimaventures_v2` project), the approved wording.
 - **goathleo.com**, the old product site, read on 17 Dec 2026.
+- **The Athleo feature list, December 2026** (sent by Ali on 18 Dec 2026): every feature built and in the product today, in eight areas (players and families, training and coaching, fees and money, the academy shop, venue and court booking, communication, the AI Assistant, running the academy) and six apps and portals (web admin, admin app, coach app, parent app, player app, booking page). Ali asked for the site to match it, with nothing marked as new.
+  - **The AI Assistant**, as the list describes it: it answers questions in plain words from the academy's own live data, in the web admin and the admin app; it only sees what the person asking is allowed to see; and personal connections let outside AI apps read the academy's data securely.
+  - Ali's 17 Dec answers also said it changes records, sends broadcasts and reminders, writes development reviews and runs in the coach app. The list does not, and it is the newer source, so the site follows it (Ali, 18 Dec: "you decide").
+  - **Arabic:** the whole platform is in English and Arabic, with a right to left layout, so the build no longer flags the word.
 - **Ali's answers on 17 Dec 2026:**
-  - **The AI Assistant is live.** It:
-    - answers questions and gives reports;
-    - creates and updates records;
-    - sends broadcasts and reminders;
-    - writes development reviews.
-
-    Owners and managers use it in the web console, and coaches in the coach app. It always asks before it changes or sends anything.
   - **Live features:** court booking, promotions, MVP awards and white label are all live.
   - **Screens:** none.
   - **WhatsApp:** +971 50 875 0960.
@@ -64,14 +61,32 @@ The names and numbers in the examples (Adam, the under 12 group, pitch 2) are ex
 - **Logo:** the Athleo "A" mark, taken from goathleo.com's icon.
 
 ## Demo requests
-The form posts to `/api/lead` on our own server (`server/server.js`), which sends it to Optima CRM as a Quick Lead:
+The same mechanism as optimaventures.ae. The form posts to `/api/lead` on our own server (`server/server.js`), which adds the Optima CRM user (it never reaches the browser) and sends the lead to Optima CRM as a Quick Lead:
 - **Lead text:** "Demo of Athleo (sport)", with the academy name, the number of players, the location and the message.
-- **Source value:** `athleo-website`, to confirm it exists in Optima CRM.
+- **Source value:** `athleo-website` (optimaventures.ae uses `ov-website`). Set by `CRM_SOURCE`.
+- **`e_meta`:** source, form (`athleo-demo`), interest (`Athleo`), module (the sport), page, company, team_size and location.
+- **Safeguards:** only requests from `ALLOWED_ORIGINS`, and 5 per visitor every 10 minutes.
 - **Honeypot:** the hidden website field. If it is filled, nothing is sent.
 - **If sending fails:** the details stay in the form, and WhatsApp opens with a prepared message.
 - **The preview never sends anything.**
 
 Tested on 17 Dec 2026 against a local stand-in for the CRM: the lead arrived with the right fields, the honeypot sent nothing, and the failure state kept the details.
+
+## Search engines
+
+What the build and the server already do:
+- Every page has its own title, description, canonical address, social preview (Open Graph and Twitter) and structured data (organisation, website and product, plus the questions on pages that have them). The page not found is marked noindex.
+- `sitemap.xml` lists every page with the date it last changed. `src/lastmod.json` remembers those dates, so a page's date only moves when that page changes: commit it with the site.
+- `robots.txt` lets every search engine in and points to the sitemap.
+- Every photo carries its width and height, and has alt text or is marked as decoration.
+- The server sends pages, styles and scripts compressed, sends `www.goathleo.com` to `goathleo.com` with a permanent redirect, and adds the missing slash to page addresses.
+
+Once the site is live:
+1. Add it to Google Search Console and verify it. The simplest way is a Domain property, verified with a DNS record at your domain provider.
+2. In Search Console, submit `https://goathleo.com/sitemap.xml`.
+3. In Bing Webmaster Tools, import the site from Search Console.
+
+Files that must sit at the site's root as they are (a Google or Bing verification file) go in `src/root/`. The build copies them into `dist/`.
 
 ## Going live
 The site runs in its own small container: `server/server.js` serves `dist/` and sends demo requests to Optima CRM.

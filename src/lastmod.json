@@ -1,0 +1,26 @@
+{
+ "contact": {
+  "date": "2026-12-18",
+  "hash": "1625d0f21a12996d"
+ },
+ "delete-account": {
+  "date": "2026-12-18",
+  "hash": "de3ceff9377c74e8"
+ },
+ "features": {
+  "date": "2026-12-18",
+  "hash": "1ac847811214460a"
+ },
+ "home": {
+  "date": "2026-12-18",
+  "hash": "1b19d6e2b01ca4a4"
+ },
+ "privacy-policy": {
+  "date": "2026-12-18",
+  "hash": "d667cdc2b0f18a60"
+ },
+ "terms": {
+  "date": "2026-12-18",
+  "hash": "a0bd8a5e1bb35dc6"
+ }
+}
