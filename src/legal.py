@@ -205,7 +205,7 @@ def crm_privacy():
                 'Ask Optima works with the AI service your company chooses and connects with its own key: Anthropic (Claude) or OpenAI (ChatGPT). When a user asks Ask Optima something, the request and the records needed to answer it are sent to that service, under your company\'s own account and that service\'s terms with your company.',
                 'Ask Optima tells the user what it is about to change and waits for a yes before it changes anything. Each user gets answers only from the records they are allowed to see.']),
             ('connected', 'Services your company connects', [
-                'Your company can connect Optima CRM to other services, such as property portals (Bayut, Property Finder and Dubizzle), Meta (Facebook and Instagram lead ads, and WhatsApp campaigns), Mailchimp for email campaigns, and email. When it does, data moves between Optima CRM and that service as your company sets it up, under that service\'s own terms.',
+                'Your company can connect Optima CRM to other services, such as property portals (Bayut, Property Finder and Dubizzle), Meta (Facebook and Instagram lead ads, WhatsApp campaigns and the Conversions API), Mailchimp for email campaigns, and email. When it does, data moves between Optima CRM and that service as your company sets it up, under that service\'s own terms.',
                 'Card payments made in the apps, such as rent paid by a tenant, are handled by a card payment provider under its own security standards.']),
             ('sharing', 'Who we share it with', [
                 'We do not sell personal data. We share it only with the services that help us run the Platform, and only what each one needs:',
